@@ -1,0 +1,54 @@
+name: demo-rabbitmq
+
+services:
+  # Broker RabbitMQ, avec l'interface d'administration sur http://localhost:15672 (demo / demo)
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: demo
+      RABBITMQ_DEFAULT_PASS: demo
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    # Prêt quand le broker répond : les workers attendent ce signal
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 5s
+      timeout: 10s
+      retries: 20
+
+  # Installe les dépendances une fois, avant les workers (deux installations simultanées se gêneraient)
+  deps:
+    image: node:26-alpine
+    user: node
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: npm install --no-fund --no-audit
+
+  # Deux workers identiques (replicas: 2) qui consomment la même queue
+  worker:
+    image: node:26-alpine
+    user: node
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: node worker.js
+    init: true
+    deploy:
+      replicas: 2
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      deps:
+        condition: service_completed_successfully
+
+  # Producteur : lancé à la demande (docker compose run --rm producer), pas au démarrage
+  producer:
+    image: node:26-alpine
+    user: node
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: node producer.js
+    profiles: [manual]
