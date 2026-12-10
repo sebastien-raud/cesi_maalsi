@@ -1,0 +1,23 @@
+meta {
+  name: Colis hors zone (finit dans la DLQ)
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/v1/parcels
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "merchant": "Vélo Boutique",
+    "recipient": "Agathe Zeblouse",
+    "address": {
+      "street": "10 rue de Rivoli",
+      "postalCode": "75001",
+      "city": "Paris"
+    }
+  }
+}

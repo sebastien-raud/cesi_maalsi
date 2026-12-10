@@ -1,0 +1,8 @@
+{
+  "name": "demo-kafka",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@platformatic/kafka": "^2.14.0"
+  }
+}
